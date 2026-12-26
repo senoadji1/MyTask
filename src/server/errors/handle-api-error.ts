@@ -29,9 +29,22 @@ function handlePrismaUniqueError(
       ? [rawTarget]
       : [];
 
-  if (targets.some((t) => t.toLowerCase().includes("email"))) {
+  const lowerTargets = targets.map((t) => t.toLowerCase());
+
+  if (lowerTargets.some((t) => t.includes("email"))) {
     return apiError("CONFLICT", "Email sudah terdaftar", 409, {
       email: ["Email sudah terdaftar"],
+    });
+  }
+
+  const isCategoryUniqueConflict =
+    (lowerTargets.some((t) => t === "user_id" || t === "userid") &&
+      lowerTargets.some((t) => t === "name")) ||
+    lowerTargets.some((t) => t.includes("categories_user_id_name"));
+
+  if (isCategoryUniqueConflict) {
+    return apiError("CONFLICT", "Kategori dengan nama tersebut sudah ada", 409, {
+      name: ["Nama kategori sudah digunakan"],
     });
   }
 
