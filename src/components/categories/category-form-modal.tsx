@@ -32,6 +32,8 @@ export interface CategoryFormModalProps {
   mode: "create" | "edit";
   category: CategoryItem | null;
   onClose: () => void;
+  onSuccess?: (category: CategoryItem) => void;
+  zIndexClassName?: string;
 }
 
 interface CategoryFormFieldsProps {
@@ -40,6 +42,7 @@ interface CategoryFormFieldsProps {
   initialColor: string;
   categoryId: string | null;
   onClose: () => void;
+  onSuccess?: (category: CategoryItem) => void;
   onSubmittingChange: (submitting: boolean) => void;
 }
 
@@ -49,6 +52,7 @@ function CategoryFormFields({
   initialColor,
   categoryId,
   onClose,
+  onSuccess,
   onSubmittingChange,
 }: CategoryFormFieldsProps) {
   const { createCategory, updateCategory } = useDashboard();
@@ -124,14 +128,19 @@ function CategoryFormFields({
 
     try {
       if (mode === "create") {
-        await createCategory({ name: trimmedName, color: normalizedHex });
+        const created = await createCategory({
+          name: trimmedName,
+          color: normalizedHex,
+        });
         toast.success(`Kategori "${trimmedName}" berhasil ditambahkan.`);
+        onSuccess?.(created);
       } else if (categoryId) {
-        await updateCategory(categoryId, {
+        const updated = await updateCategory(categoryId, {
           name: trimmedName,
           color: normalizedHex,
         });
         toast.success(`Kategori "${trimmedName}" berhasil diperbarui.`);
+        onSuccess?.(updated);
       }
       onClose();
     } catch (error) {
@@ -305,6 +314,8 @@ export function CategoryFormModal({
   mode,
   category,
   onClose,
+  onSuccess,
+  zIndexClassName,
 }: CategoryFormModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -318,6 +329,7 @@ export function CategoryFormModal({
       open={open}
       onClose={onClose}
       preventClose={isSubmitting}
+      zIndexClassName={zIndexClassName}
       title={mode === "create" ? "Tambah Kategori Baru" : "Edit Kategori"}
       description={
         mode === "create"
@@ -333,6 +345,7 @@ export function CategoryFormModal({
           initialColor={initialColor}
           categoryId={category?.id ?? null}
           onClose={onClose}
+          onSuccess={onSuccess}
           onSubmittingChange={setIsSubmitting}
         />
       ) : null}

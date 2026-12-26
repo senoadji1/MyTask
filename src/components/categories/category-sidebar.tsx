@@ -66,6 +66,18 @@ function SidebarContent({
   const isAllActive = !activeCategoryId;
   const isUncategorizedActive = activeCategoryId === "uncategorized";
 
+  function buildCategoryHref(targetCategoryId: string | null): string {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    if (targetCategoryId) {
+      params.set("categoryId", targetCategoryId);
+    } else {
+      params.delete("categoryId");
+    }
+    const qs = params.toString();
+    return qs ? `/?${qs}` : "/";
+  }
+
   async function handleLogout() {
     setIsLoggingOut(true);
     try {
@@ -106,7 +118,7 @@ function SidebarContent({
       <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigasi kategori">
         <div className="space-y-1">
           <Link
-            href="/"
+            href={buildCategoryHref(null)}
             onClick={onNavigate}
             aria-current={isAllActive ? "page" : undefined}
             className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -136,7 +148,7 @@ function SidebarContent({
           </Link>
 
           <Link
-            href="/?categoryId=uncategorized"
+            href={buildCategoryHref("uncategorized")}
             onClick={onNavigate}
             aria-current={isUncategorizedActive ? "page" : undefined}
             className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -228,7 +240,7 @@ function SidebarContent({
                 return (
                   <li key={category.id} className="group relative flex items-center">
                     <Link
-                      href={`/?categoryId=${encodeURIComponent(category.id)}`}
+                      href={buildCategoryHref(category.id)}
                       onClick={onNavigate}
                       aria-current={isActive ? "page" : undefined}
                       className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-2 pr-16 pl-3 text-sm font-medium transition-colors ${

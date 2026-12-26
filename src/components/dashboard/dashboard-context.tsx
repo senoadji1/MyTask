@@ -27,6 +27,7 @@ export interface DashboardContextValue {
   totalTaskCount: number;
   isLoadingCategories: boolean;
   categoriesError: string | null;
+  categoryVersion: number;
   refetchCategories: () => Promise<void>;
   createCategory: (input: CategoryMutationInput) => Promise<CategoryItem>;
   updateCategory: (
@@ -47,6 +48,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [uncategorizedCount, setUncategorizedCount] = useState(0);
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [categoryVersion, setCategoryVersion] = useState(0);
 
   const refetchCategories = useCallback(async () => {
     setIsLoadingCategories(true);
@@ -125,6 +127,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         input,
       );
       await refetchCategories();
+      setCategoryVersion((prev) => prev + 1);
       return response.data;
     },
     [refetchCategories],
@@ -134,6 +137,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     async (id: string): Promise<void> => {
       await apiClient.delete<{ id: string }>(`/api/categories/${id}`);
       await refetchCategories();
+      setCategoryVersion((prev) => prev + 1);
     },
     [refetchCategories],
   );
@@ -168,6 +172,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       totalTaskCount,
       isLoadingCategories,
       categoriesError,
+      categoryVersion,
       refetchCategories,
       createCategory,
       updateCategory,
@@ -182,6 +187,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       totalTaskCount,
       isLoadingCategories,
       categoriesError,
+      categoryVersion,
       refetchCategories,
       createCategory,
       updateCategory,

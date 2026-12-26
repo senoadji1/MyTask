@@ -11,6 +11,7 @@ export interface ModalProps {
   preventClose?: boolean;
   children: ReactNode;
   maxWidthClassName?: string;
+  zIndexClassName?: string;
 }
 
 export function Modal({
@@ -21,6 +22,7 @@ export function Modal({
   preventClose = false,
   children,
   maxWidthClassName = "max-w-md",
+  zIndexClassName = "z-50",
 }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -52,7 +54,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className={`fixed inset-0 ${zIndexClassName} flex items-center justify-center p-4`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -69,9 +71,9 @@ export function Modal({
       />
 
       <div
-        className={`relative z-10 w-full ${maxWidthClassName} rounded-xl border border-slate-200 bg-white shadow-xl`}
+        className={`relative z-10 flex max-h-[calc(100vh-2rem)] w-full flex-col ${maxWidthClassName} rounded-xl border border-slate-200 bg-white shadow-xl`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-slate-900">
               {title}
@@ -93,7 +95,7 @@ export function Modal({
           </button>
         </div>
 
-        <div className="px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>
   );
